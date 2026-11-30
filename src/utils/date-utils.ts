@@ -4,6 +4,19 @@ export function formatDateToYYYYMMDD(date: Date): string {
 	return date.toISOString().substring(0, 10);
 }
 
+// 文章详情页日期时间：精确到分钟（YAML 无时区时间按 UTC 墙上时间提取；老文章无具体时分时仅显示日期）
+export function formatPostDateTime(date: Date): string {
+	const yyyy = date.getUTCFullYear();
+	const mm = String(date.getUTCMonth() + 1).padStart(2, "0");
+	const dd = String(date.getUTCDate()).padStart(2, "0");
+	const hh = date.getUTCHours();
+	const mi = date.getUTCMinutes();
+	if (hh === 0 && mi === 0) {
+		return `${yyyy}-${mm}-${dd}`;
+	}
+	return `${yyyy}-${mm}-${dd} ${String(hh).padStart(2, "0")}:${String(mi).padStart(2, "0")}`;
+}
+
 // 国际化日期格式化函数
 export function formatDateI18n(
 	dateInput: Date | string,
@@ -68,12 +81,11 @@ export function formatDynamicDate(dateInput: Date | string): string {
 		day: "2-digit",
 		hour: "2-digit",
 		minute: "2-digit",
-		second: "2-digit",
 		hourCycle: "h23",
 	}).formatToParts(date);
 	const get = (type: Intl.DateTimeFormatPartTypes) =>
 		parts.find((part) => part.type === type)?.value || "";
-	return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}:${get("second")}`;
+	return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")}`;
 }
 
 export function formatTimezoneOffset(

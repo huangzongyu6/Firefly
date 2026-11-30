@@ -27,7 +27,7 @@ import { licenseConfig } from "@/config/licenseConfig";
 import { profileConfig } from "@/config/profileConfig";
 import { siteConfig } from "@/config/siteConfig";
 import { sponsorConfig } from "@/config/sponsorConfig";
-import { formatDateToYYYYMMDD } from "@/utils/date-utils";
+import { formatDateToYYYYMMDD, formatPostDateTime } from "@/utils/date-utils";
 import { getApiUrlList, processCoverImageSync } from "@/utils/image-utils";
 import { url } from "@/utils/url-utils";
 
@@ -207,7 +207,7 @@ const relatedPosts = await getRelatedPosts(entry, 5);
       <!-- metadata -->
       <div class="ps-post-meta-line onload-animation">
         <time datetime={entry.data.published.toISOString()}>
-          {formatDateToYYYYMMDD(entry.data.published)}
+          {formatPostDateTime(entry.data.published)}
         </time>
         {entry.data.category && (
           <>
@@ -219,7 +219,7 @@ const relatedPosts = await getRelatedPosts(entry, 5);
           entry.data.updated.getTime() !== entry.data.published.getTime() && (
             <>
               <span class="ps-sep">·</span>
-              <span>更新 {formatDateToYYYYMMDD(entry.data.updated)}</span>
+              <span>更新 {formatPostDateTime(entry.data.updated)}</span>
             </>
           )}
       </div>
@@ -492,6 +492,33 @@ const relatedPosts = await getRelatedPosts(entry, 5);
 
   {siteConfig.post.showRelatedPosts && (
     <RecommendedPost relatedPosts={relatedPosts} currentPostId={entry.id} />
+  )}
+
+  {(entry.data.nextSlug || entry.data.prevSlug) && (
+    <nav class="ps-post-nav onload-animation" aria-label="文章导航">
+      {entry.data.nextSlug ? (
+        <a href={getPostUrlBySlug(entry.data.nextSlug)} class="ps-post-nav-card ps-post-nav-prev">
+          <span class="ps-post-nav-label">
+            <Icon is:inline name="material-symbols:chevron-left-rounded" class="ps-post-nav-arrow" />
+            上一篇
+          </span>
+          <span class="ps-post-nav-title">{entry.data.nextTitle}</span>
+        </a>
+      ) : (
+        <div class="ps-post-nav-placeholder" />
+      )}
+      {entry.data.prevSlug ? (
+        <a href={getPostUrlBySlug(entry.data.prevSlug)} class="ps-post-nav-card ps-post-nav-next">
+          <span class="ps-post-nav-label">
+            下一篇
+            <Icon is:inline name="material-symbols:chevron-right-rounded" class="ps-post-nav-arrow" />
+          </span>
+          <span class="ps-post-nav-title">{entry.data.prevTitle}</span>
+        </a>
+      ) : (
+        <div class="ps-post-nav-placeholder" />
+      )}
+    </nav>
   )}
 
   <!-- 评论 -->

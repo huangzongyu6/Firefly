@@ -22,7 +22,7 @@ export const dynamicPlainText = (entry: CollectionEntry<"dynamic">): string =>
 		.replace(/\s+/g, " ")
 		.trim();
 
-// 保留换行的纯文本版本：用于侧栏/右栏这类需要按原样显示多行的场景
+// 保留换行的纯文本版本：用于侧栏/右栏展示完整动态（将多余空行收敛为单次换行）
 export const dynamicMultilineText = (
 	entry: CollectionEntry<"dynamic">,
 ): string =>
@@ -32,9 +32,9 @@ export const dynamicMultilineText = (
 		.replace(/<[^>]+>/g, "")
 		.replace(/[#>*_`~]/g, "")
 		.replace(/[ \t]+/g, " ")
-		.replace(/\n{3,}/g, "\n\n")
 		.split("\n")
 		.map((line) => line.trim())
+		.filter((line) => line.length > 0)
 		.join("\n")
 		.trim();
 

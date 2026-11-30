@@ -65,13 +65,13 @@ const href = url.startsWith("http") ? url : buildUrl(url);
   aria-label={title}
 >
   <div class="ps-post-meta">
-    <span>{dateLabel}</span>
+    <span class="ps-post-date">{dateLabel}</span>
     {hasCategory && <span class="ps-post-meta-sep">·</span>}
-    {hasCategory && <span>{category}</span>}
+    {hasCategory && <span class="ps-post-cat">{category}</span>}
     {pinned && (
       <>
         <span class="ps-post-meta-sep">·</span>
-        <span>PINNED</span>
+        <span class="ps-post-pinned">PINNED</span>
       </>
     )}
   </div>

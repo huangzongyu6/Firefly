@@ -13,6 +13,18 @@ locale: zh_Hans
 media_folder: "public/assets/images/uploads"
 public_folder: "/assets/images/uploads"
 
+# 客户端图片优化：上传大图自动压缩并转 WebP，避免原图拖慢博客加载
+media_libraries:
+  default:
+    config:
+      max_file_size: 10485760
+      transformations:
+        raster_image:
+          format: webp
+          quality: 85
+          width: 1920
+          height: 1920
+
 # 可选字段留空时不写入 frontmatter，避免空字符串破坏 Astro 的 schema 校验
 output:
   omit_empty_optional_fields: true
@@ -117,9 +129,9 @@ collections:
         name: body
         widget: markdown
         required: false
-        # 用纯 Markdown 编辑器：Enter 就是换行，Enter 两次才是分段
-        modes: [raw]
-        hint: 按 Enter 换行，按两次 Enter 分段
+        # 支持富文本与 Markdown 源码双模式一键切换
+        modes: [rich_text, raw]
+        hint: 支持可视化编辑与 Markdown 源码一键切换；Enter 换行，Enter 两次分段
 
   - name: dynamic
     label: 动态
@@ -144,5 +156,18 @@ collections:
         name: body
         widget: markdown
         required: true
-        modes: [raw]
-        hint: 短内容、想法、日常记录，支持 Markdown 和图片；Enter 换行，Enter 两次分段
+        modes: [rich_text, raw]
+        hint: 短内容、想法、日常记录，支持可视化编辑、Markdown 和直接贴图
+
+  - name: pages
+    label: 独立页面
+    files:
+      - name: about
+        label: 关于我
+        file: src/content/spec/about.md
+        fields:
+          - label: 页面内容
+            name: body
+            widget: markdown
+            modes: [rich_text, raw]
+            hint: 显示在「关于我」页面的自我介绍内容

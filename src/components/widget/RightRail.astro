@@ -26,13 +26,13 @@ const dynamics = showDynamics && siteConfig.pages.dynamic
 
 <aside class="ps-rail">
   {showMusic && (
-    <section class="ps-rail-block">
+    <section class="ps-rail-block ps-rail-music-card">
       <MusicPlayer />
     </section>
   )}
 
   {showDynamics && dynamics.length > 0 && (
-    <section class="ps-rail-block">
+    <section class="ps-rail-block ps-rail-dyn-card">
       <h3 class="ps-rail-title">最新动态</h3>
       <div class="ps-dyn-list">
         {dynamics.map((entry) => (

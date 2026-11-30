@@ -21,8 +21,8 @@ export const rightRailConfig: RightRailConfig = {
 	showDynamics: true,
 	dynamicLimit: 3,
 	quote: {
-		enabled: true,
+		enabled: false,
 		title: "About",
-		lines: ["记录一些感想。", "这里以后会放一些我喜欢的句子。"],
+		lines: [],
 	},
 };

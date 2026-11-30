@@ -195,8 +195,7 @@ $: if (typeof window !== "undefined" && (keywordMobile || keywordMobile === ""))
 </button>
 
 <!-- search panel -->
-<div id="search-panel" class="float-panel float-panel-closed search-panel absolute md:w-120
-top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
+<div id="search-panel" class="float-panel float-panel-closed search-panel absolute top-full mt-2 left-0 w-80 max-w-[calc(100vw-2rem)] z-60 shadow-2xl rounded-2xl p-2">
 
     <!-- search bar inside panel for phone/tablet -->
     <div id="search-bar-inside" class="flex relative lg:hidden transition-all items-center h-11 rounded-xl
