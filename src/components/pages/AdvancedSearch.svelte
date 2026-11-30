@@ -40,10 +40,33 @@ const fakeResult: SearchResult[] = [
 ];
 
 // --- Core Search Logic ---
+const ensurePagefind = async (): Promise<boolean> => {
+	if (import.meta.env.DEV) return true;
+	if (window.pagefind) return true;
+	try {
+		const cleanUrl = formatUrl("/pagefind/pagefind.js").replace(/\/$/, "");
+		const pagefind = await import(/* @vite-ignore */ cleanUrl);
+		await pagefind.options({ excerptLength: 20 });
+		window.pagefind = pagefind;
+		return true;
+	} catch (error) {
+		console.warn("Pagefind script failed to load:", error);
+		return false;
+	}
+};
+
 const search = async () => {
-	if (!initialized || !keyword.trim()) {
+	if (!keyword.trim()) {
 		results = [];
 		return;
+	}
+	if (!initialized) {
+		const ok = await ensurePagefind();
+		if (!ok) {
+			results = [];
+			return;
+		}
+		initialized = true;
 	}
 	isSearching = true;
 
@@ -73,11 +96,12 @@ const search = async () => {
 // --- Initialization onMount ---
 onMount(() => {
 	const initialize = async () => {
+		if (initialized) return;
 		initialized = true;
 
 		// 从 URL 获取初始关键词
 		const initialKeyword = getInitialKeyword();
-		if (initialKeyword) {
+		if (initialKeyword && !keyword) {
 			keyword = initialKeyword;
 		}
 
@@ -87,18 +111,23 @@ onMount(() => {
 		}
 	};
 
-	// 开发环境直接初始化
+	// 先读取 URL 初始词，避免等待加载期间输入框空白
+	const initialKeyword = getInitialKeyword();
+	if (initialKeyword) {
+		keyword = initialKeyword;
+	}
+
 	if (import.meta.env.DEV) {
 		initialize();
+	} else if (window.pagefind) {
+		initialize();
 	} else {
-		// 生产环境等待 Pagefind 加载
-		if (window.pagefind) {
-			initialize();
-		} else {
-			document.addEventListener("pagefindready", initialize, {
-				once: true,
-			});
-		}
+		window.addEventListener("pagefindready", initialize, { once: true });
+		document.addEventListener("pagefindready", initialize, { once: true });
+		// 主动兜底加载（解决 Swup 切页时内联脚本未重跑的问题）
+		ensurePagefind().then((ok) => {
+			if (ok) initialize();
+		});
 	}
 });
 

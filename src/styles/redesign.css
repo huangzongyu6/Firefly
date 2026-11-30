@@ -799,7 +799,7 @@ html.dark #post-container {
 		display: block;
 		position: fixed;
 		inset: 0;
-		z-index: 94;
+		z-index: 1010;
 		background: rgba(0, 0, 0, 0.35);
 		opacity: 0;
 		transition: opacity 0.2s ease;
@@ -815,7 +815,7 @@ html.dark #post-container {
 		left: 0;
 		right: 0;
 		bottom: 0;
-		z-index: 95;
+		z-index: 1020;
 		background: var(--ps-bg);
 		border-top: 1px solid var(--ps-line);
 		border-radius: 18px 18px 0 0;

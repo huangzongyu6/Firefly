@@ -44,11 +44,11 @@ const descriptionText = password
 	? i18n(I18nKey.passwordProtectedDesc)
 	: description || remarkPluginFrontmatter.excerpt || "";
 
-// 日期标签：NOV 14
+// 日期标签：NOV 14（YAML 无时区日期按 UTC 存储墙上时间，统一按 UTC 提取年月日以与归档/详情页保持一致）
 const dateLabel = new Intl.DateTimeFormat("en-US", {
 	month: "short",
 	day: "2-digit",
-	timeZone: siteConfig.timezone || undefined,
+	timeZone: "UTC",
 })
 	.format(published)
 	.toUpperCase()

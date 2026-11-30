@@ -14,10 +14,10 @@ const posts = sortedPostsList
 	.slice()
 	.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
 
-// 按年份分组
+// 按年份分组（统一按 UTC 提取墙上年月日，避免本地与 CI 时区偏差）
 const grouped = new Map<number, typeof posts>();
 for (const post of posts) {
-	const year = post.data.published.getFullYear();
+	const year = post.data.published.getUTCFullYear();
 	if (!grouped.has(year)) grouped.set(year, []);
 	grouped.get(year)?.push(post);
 }
@@ -30,8 +30,8 @@ const foldArticle = siteConfig.foldArticle !== false;
 const collapseAllButFirst = foldArticle && groups.length > 1;
 
 function formatDate(date: Date) {
-	const month = (date.getMonth() + 1).toString().padStart(2, "0");
-	const day = date.getDate().toString().padStart(2, "0");
+	const month = (date.getUTCMonth() + 1).toString().padStart(2, "0");
+	const day = date.getUTCDate().toString().padStart(2, "0");
 	return `${month}-${day}`;
 }
 

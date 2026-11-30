@@ -38,6 +38,7 @@ const togglePanel = () => {
 };
 
 const setPanelVisibility = (show: boolean, isDesktop: boolean): void => {
+	if (typeof document === "undefined") return;
 	const panel = document.getElementById("search-panel");
 	if (
 		!panel ||
@@ -64,13 +65,48 @@ const handleResultClick = (event: Event, url: string): void => {
 };
 
 // --- Core Search Logic ---
+let pagefindPromise: Promise<boolean> | null = null;
+const ensurePagefind = async (): Promise<boolean> => {
+	if (import.meta.env.DEV) return true;
+	if (window.pagefind) return true;
+	if (!pagefindPromise) {
+		pagefindPromise = (async () => {
+			try {
+				const cleanUrl = formatUrl("/pagefind/pagefind.js").replace(/\/$/, "");
+				const pagefind = await import(/* @vite-ignore */ cleanUrl);
+				await pagefind.options({ excerptLength: 20 });
+				window.pagefind = pagefind;
+				return true;
+			} catch (error) {
+				console.warn("Pagefind load error:", error);
+				pagefindPromise = null;
+				return false;
+			}
+		})();
+	}
+	return pagefindPromise;
+};
+
+const handleKeydown = (event: KeyboardEvent, kw: string): void => {
+	if (event.key === "Enter" && kw.trim()) {
+		event.preventDefault();
+		const target = getSearchUrl(kw.trim());
+		closeSearchPanel();
+		navigateToPage(target);
+	}
+};
+
 const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 	if (!keyword) {
 		setPanelVisibility(false, isDesktop);
 		result = [];
 		return;
 	}
-	if (!initialized) return;
+	if (!initialized) {
+		const ok = await ensurePagefind();
+		if (!ok) return;
+		initialized = true;
+	}
 
 	isSearching = true;
 
@@ -113,10 +149,11 @@ onMount(() => {
 		initializePagefind();
 	} else {
 		if (window.pagefind) {
-			// If script already loaded
 			initializePagefind();
 		} else {
-			// Listen for the event
+			window.addEventListener("pagefindready", initializePagefind, {
+				once: true,
+			});
 			document.addEventListener("pagefindready", initializePagefind, {
 				once: true,
 			});
@@ -128,10 +165,10 @@ onMount(() => {
 });
 
 // --- Reactive Statements ---
-$: if (initialized && (keywordDesktop || keywordDesktop === "")) {
+$: if (typeof window !== "undefined" && (keywordDesktop || keywordDesktop === "")) {
 	search(keywordDesktop, true);
 }
-$: if (initialized && (keywordMobile || keywordMobile === "")) {
+$: if (typeof window !== "undefined" && (keywordMobile || keywordMobile === "")) {
 	search(keywordMobile, false);
 }
 </script>
@@ -144,7 +181,8 @@ $: if (initialized && (keywordMobile || keywordMobile === "")) {
     <Icon icon="material-symbols:search"
           class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
     <input placeholder="{i18n(I18nKey.search)}" bind:value={keywordDesktop}
-           on:focus={() => search(keywordDesktop, true)}
+           on:focus={() => { ensurePagefind(); search(keywordDesktop, true); }}
+           on:keydown={(e) => handleKeydown(e, keywordDesktop)}
            class="transition-all pl-10 text-sm bg-transparent outline-0
          h-full w-40 active:w-60 focus:w-60 text-black/50 dark:text-white/50"
     >

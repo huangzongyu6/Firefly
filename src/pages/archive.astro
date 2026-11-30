@@ -10,10 +10,10 @@ const posts = (await getSortedPostsList())
 	.slice()
 	.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
 
-// 按年份分组
+// 按年份分组（统一按 UTC 提取墙上年月日，避免本地与 CI 时区偏差）
 const grouped = new Map<number, typeof posts>();
 for (const post of posts) {
-	const year = post.data.published.getFullYear();
+	const year = post.data.published.getUTCFullYear();
 	if (!grouped.has(year)) grouped.set(year, []);
 	grouped.get(year)?.push(post);
 }
@@ -22,8 +22,8 @@ const groups = [...grouped.entries()]
 	.sort((a, b) => b.year - a.year);
 
 const fmtDate = (date: Date): string => {
-	const month = String(date.getMonth() + 1).padStart(2, "0");
-	const day = String(date.getDate()).padStart(2, "0");
+	const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+	const day = String(date.getUTCDate()).padStart(2, "0");
 	return `${month}-${day}`;
 };
 ---

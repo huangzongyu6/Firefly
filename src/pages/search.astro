@@ -19,21 +19,23 @@ const description = "";
 <script is:inline define:vars={{ scriptUrl: url('/pagefind/pagefind.js') }}>
     if (!window.pagefind) {
         async function loadPagefind() {
-            const url = scriptUrl.replace(/\/$/, "")
+            const cleanUrl = scriptUrl.replace(/\/$/, "");
             try {
-                const response = await fetch(url, { method: 'HEAD' });
+                const response = await fetch(cleanUrl, { method: 'HEAD' });
                 if (response.status !== 200) {
                     return;
                 }
-                const pagefind = await import(scriptUrl);
+                const pagefind = await import(cleanUrl);
                 await pagefind.options({
                     "excerptLength": 20
                 });
                 window.pagefind = pagefind;
                 window.dispatchEvent(new Event('pagefindready'));
+                document.dispatchEvent(new Event('pagefindready'));
             } catch (error) {
                 console.warn("Pagefind script not found or failed to load.");
                 window.dispatchEvent(new Event('pagefindloaderror'));
+                document.dispatchEvent(new Event('pagefindloaderror'));
             }
         }
         loadPagefind();
