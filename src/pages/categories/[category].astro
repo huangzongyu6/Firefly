@@ -1,0 +1,80 @@
+---
+import type { GetStaticPaths } from "astro";
+import PostPage from "@/components/layout/PostPage.astro";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { getCategoryList, getSortedPosts } from "@/utils/content-utils";
+import { url } from "@/utils/url-utils";
+
+export const getStaticPaths = (async () => {
+	const [categories, allPosts] = await Promise.all([
+		getCategoryList(),
+		getSortedPosts(),
+	]);
+	const uncategorizedLabel = i18n(I18nKey.uncategorized);
+
+	return categories.map((cat) => {
+		const isUncategorized =
+			cat.name.trim().toLowerCase() === uncategorizedLabel.toLowerCase();
+		const paramSlug = isUncategorized ? "uncategorized" : cat.name.trim();
+		const posts = allPosts.filter((post) => {
+			const postCat =
+				typeof post.data.category === "string"
+					? post.data.category.trim()
+					: "";
+			if (isUncategorized) {
+				return !postCat;
+			}
+			return postCat === cat.name.trim();
+		});
+
+		return {
+			params: { category: paramSlug },
+			props: {
+				categoryName: cat.name,
+				posts,
+			},
+		};
+	});
+}) satisfies GetStaticPaths;
+
+const { categoryName, posts } = Astro.props;
+const page = { data: posts };
+---
+
+<MainGridLayout
+  title={`${categoryName} - ${i18n(I18nKey.categories)}`}
+  description={`${categoryName} · ${posts.length} ${i18n(I18nKey.postsCount)}`}
+>
+  <div class="ps-section-head">
+    <a class="ps-cat-back" href={url("/categories/")}>
+      ← {i18n(I18nKey.allCategories)}
+    </a>
+    <h2 class="ps-section-title">{categoryName}</h2>
+    <p class="ps-section-sub">
+      {i18n(I18nKey.categories)} · {posts.length} {i18n(I18nKey.postsCount)}
+    </p>
+  </div>
+
+  {posts.length > 0 ? (
+    <PostPage page={page} />
+  ) : (
+    <p class="ps-section-sub">{i18n(I18nKey.noData)}</p>
+  )}
+</MainGridLayout>
+
+<style>
+  .ps-cat-back {
+    display: inline-block;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+    color: var(--ps-faint);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .ps-cat-back:hover {
+    color: var(--ps-fg);
+  }
+</style>
